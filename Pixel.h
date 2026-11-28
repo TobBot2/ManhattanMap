@@ -16,9 +16,10 @@ typedef struct PixelGroup_t {
     float (*positions)[2]; // array of float[2] (x, y)
     Color* colors;
     PixelIndex count;
+    float max_brightness;
 } PixelGroup;
 
-typedef void (*PixelTransformFn)(const PixelGroup*, PixelIndex, void*);
+typedef Color (*PixelTransformFn)(const PixelGroup*, PixelIndex, void*);
 
 // COLOR
 

@@ -2,6 +2,8 @@
 
 #include <math.h>
 
+#include "config.h"
+
 // Color color_from(uint8_t r, uint8_t g, uint8_t b) {
 //     return (Color){0, g, r, b};
 // }
@@ -35,11 +37,12 @@ void pxg_init(PixelGroup* pxg, const Quickpix* quickpix) {
     pxg->positions = malloc(quickpix->pixels_count * sizeof(*pxg->positions));
     pxg->colors = (Color*)quickpix->pixels; // connect hardware pixels to pxg->colors
     pxg->count = quickpix->pixels_count;
+    pxg->max_brightness = CONFIG.max_brightness;
 }
 
 void pxg_apply(const PixelGroup* pxg, PixelTransformFn fn, void* aux) {
     for (PixelIndex i = 0; i < pxg->count; i++) {
-        fn(pxg, i, aux);
+        px_set_color(pxg, i, fn(pxg, i, aux));
     }
 }
 
@@ -48,6 +51,9 @@ void pxg_apply(const PixelGroup* pxg, PixelTransformFn fn, void* aux) {
 // ******************************************************************************
 
 void px_set_color(const PixelGroup* pxg, PixelIndex px, Color color) {
+    color.r *= pxg->max_brightness;
+    color.g *= pxg->max_brightness;
+    color.b *= pxg->max_brightness;
     pxg->colors[px] = color;
 }
 Color px_get_color(const PixelGroup* pxg, PixelIndex px) {

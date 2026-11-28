@@ -42,14 +42,14 @@ static DisplayData DISPLAY_MODE_PRESETS[] = {
 
 static const DisplayModeIndex DISPLAY_MODE_PRESETS_CNT = sizeof(DISPLAY_MODE_PRESETS) / sizeof(DisplayData);
 
-static void dsp_mode_solid(const PixelGroup* pxg, PixelIndex px, void* data_mode);
-static void dsp_mode_train_line_colors(const PixelGroup* pxg, PixelIndex px, void* data_mode);
+static Color dsp_mode_solid(const PixelGroup* pxg, PixelIndex px, void* data_mode);
+static Color dsp_mode_train_line_colors(const PixelGroup* pxg, PixelIndex px, void* data_mode);
 static void dsp_mode_train_line_colors_init(const Map* map, void* data_mode);
-static void dsp_mode_wave(const PixelGroup* pxg, PixelIndex px, void* data_mode);
+static Color dsp_mode_wave(const PixelGroup* pxg, PixelIndex px, void* data_mode);
 static void dsp_mode_wave_tick(void* data_mode, int64_t elapsed_us);
-static void dsp_mode_pulse(const PixelGroup* pxg, PixelIndex px, void* data_mode);
+static Color dsp_mode_pulse(const PixelGroup* pxg, PixelIndex px, void* data_mode);
 static void dsp_mode_pulse_tick(void* data_mode, int64_t elapsed_us);
-static void dsp_mode_simulate_trains(const PixelGroup* pxg, PixelIndex px, void* data_mode);
+static Color dsp_mode_simulate_trains(const PixelGroup* pxg, PixelIndex px, void* data_mode);
 static void dsp_mode_simulate_trains_init(const Map* map, void* data_mode);
 static void dsp_mode_simulate_trains_tick(const Map* map, void* data_mode, int64_t elapsed_us);
 
@@ -117,12 +117,12 @@ void dsp_update_map(const Map* map, const DisplayData* data, int64_t frame_time_
 //                              DISPLAY MODE FUNCS
 // ******************************************************************************
 
-static void dsp_mode_solid(const PixelGroup* pxg, PixelIndex px, void* data_mode) {
+static Color dsp_mode_solid(const PixelGroup* pxg, PixelIndex px, void* data_mode) {
     DisplayData* data = (DisplayData*)data_mode;
-    px_set_color(pxg, px, data->color);
+    return data->color;
 }
 
-static void dsp_mode_train_line_colors(const PixelGroup* pxg, PixelIndex px, void* data_mode) {
+static Color dsp_mode_train_line_colors(const PixelGroup* pxg, PixelIndex px, void* data_mode) {
     DisplayData* data = (DisplayData*)data_mode;
     unsigned r = 0, g = 0, b = 0;
     unsigned count = 0;
@@ -135,11 +135,10 @@ static void dsp_mode_train_line_colors(const PixelGroup* pxg, PixelIndex px, voi
     }
 
     if (count == 0) {
-        px_set_color(pxg, px, color_from_rgb(0, 0, 0));
-        return;
+        return color_from_rgb(0, 0, 0);
     }
 
-    px_set_color(pxg, px, color_from_rgb(r / count, g / count, b / count));
+    return color_from_rgb(r / count, g / count, b / count);
 }
 
 static void dsp_mode_train_line_colors_init(const Map* map, void* data_mode) {
@@ -147,7 +146,6 @@ static void dsp_mode_train_line_colors_init(const Map* map, void* data_mode) {
     data->tl_colors.pxtl = &map->pxtl;
     data->tl_colors.tls = map->tls;
 
-    printf("dsp:\n");
     printf("map->pxtl = %p\n", &map->pxtl);
     printf("data->pxtl = %p\n", dsp_get_preset(1)->tl_colors.pxtl);
 
@@ -156,7 +154,7 @@ static void dsp_mode_train_line_colors_init(const Map* map, void* data_mode) {
 
 }
 
-static void dsp_mode_wave(const PixelGroup* pxg, PixelIndex px, void* data_mode) {
+static Color dsp_mode_wave(const PixelGroup* pxg, PixelIndex px, void* data_mode) {
     DisplayData* data = (DisplayData*)data_mode;
 
     const float wave_length = 10.f;
@@ -172,7 +170,7 @@ static void dsp_mode_wave(const PixelGroup* pxg, PixelIndex px, void* data_mode)
     mix -= floorf(mix); // clamp [0, 1)
     if (mix >= 1.f) mix = 0.f;
 
-    px_set_color(pxg, px, color_mix(data->wave.color1, data->wave.color2, mix));
+    return color_mix(data->wave.color1, data->wave.color2, mix);
 }
 
 static void dsp_mode_wave_tick(void* data_mode, int64_t elapsed_us) {
@@ -180,7 +178,7 @@ static void dsp_mode_wave_tick(void* data_mode, int64_t elapsed_us) {
     data->wave.elapsed_ms += elapsed_us / 1000;
 }
 
-static void dsp_mode_pulse(const PixelGroup* pxg, PixelIndex px, void* data_mode) {
+static Color dsp_mode_pulse(const PixelGroup* pxg, PixelIndex px, void* data_mode) {
     DisplayData* data = (DisplayData*)data_mode;
 
     const float pulse_length = 10.f;
@@ -196,7 +194,7 @@ static void dsp_mode_pulse(const PixelGroup* pxg, PixelIndex px, void* data_mode
     mix -= floorf(mix); // clamp [0, 1)
     if (mix >= 1.f) mix = 0.f;
 
-    px_set_color(pxg, px, color_mix(data->pulse.color, (Color){ 0, 0, 0, 0 }, mix));
+    return color_mix(data->pulse.color, (Color){ 0, 0, 0, 0 }, mix);
 }
 
 static void dsp_mode_pulse_tick(void* data_mode, int64_t elapsed_us) {
@@ -204,7 +202,7 @@ static void dsp_mode_pulse_tick(void* data_mode, int64_t elapsed_us) {
     data->pulse.elapsed_ms += elapsed_us / 1000;
 }
 
-static void dsp_mode_simulate_trains(const PixelGroup* pxg, PixelIndex px, void* data_mode) {
+static Color dsp_mode_simulate_trains(const PixelGroup* pxg, PixelIndex px, void* data_mode) {
     DisplayData* data = (DisplayData*)data_mode;
 
     unsigned r = 0, g = 0, b = 0;
@@ -228,9 +226,9 @@ static void dsp_mode_simulate_trains(const PixelGroup* pxg, PixelIndex px, void*
     }
 
     if (count == 0) {
-        px_set_color(pxg, px, color_from_rgb(0, 0, 0));
+        return color_from_rgb(0, 0, 0);
     } else {
-        px_set_color(pxg, px, color_from_rgb(r / count, g / count, b / count));
+        return color_from_rgb(r / count, g / count, b / count);
     }
 
 }

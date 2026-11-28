@@ -21,6 +21,7 @@ static Map map;
 static DisplayModeIndex display_mode_index;
 
 static PixelIndex debugLight = 0;
+static PixelIndex debugLightStep = 4;
 
 static void initialize_io();
 static void tick(int64_t dt_us);
@@ -46,7 +47,7 @@ int main(void) {
         // callback forcefully updates map already by accessing pixel handle directly
         if (poll_button()) {
             px_set_color(&map.pxg, debugLight, color_from_rgb(0, 0, 0));
-            debugLight = (debugLight + 8) % map.pxg.count;
+            debugLight = (debugLight + debugLightStep) % map.pxg.count;
             px_set_color(&map.pxg, debugLight, color_from_rgb(0xFF, 0xFF, 0xFF));
 
             printf("PixelIndex: %d\n", debugLight);

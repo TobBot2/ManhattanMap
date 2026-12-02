@@ -5,10 +5,10 @@
 
 #include "quickpix.h"
 
-#define color_from_rgb(r, g, b) ((Color){ 0x00, b, g, r })
+#define color_from_rgb(r, g, b) ((Color){ 0x00, b, r, g })
 
 typedef struct Color_t {
-    uint8_t x, b, g, r; // ordered for hardware + padding reasons
+    uint8_t x, b, r, g; // ordered for hardware + padding reasons
 } Color;
 
 // group of multiple pixel chains where each chain is on its own data line

@@ -16,6 +16,7 @@ typedef unsigned DisplayModeIndex;
 
 typedef enum DisplayMode_t {
     DISPLAY_MODE_SOLID,                     // all solid colors
+    DISPLAY_MODE_GRADIENT,                  // gradient based on position
     DISPLAY_MODE_TRAIN_LINE_COLORS,         // train lines colored solid of official mta line colors
     DISPLAY_MODE_WAVE,                      // linear colors blend between two colored points
     DISPLAY_MODE_PULSE,                     // pulse from a point
@@ -27,6 +28,8 @@ typedef struct DisplayData_t {
 
     union {
         Color color;                        // DISPLAY_MODE_SOLID
+
+        // DISPLAY_MODE_GRADIENT (no data)
 
         struct {                            // DISPLAY_MODE_TRAIN_LINE_COLORS
             const PixelTrainLines* pxtl;

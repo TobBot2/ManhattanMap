@@ -6,7 +6,18 @@
 static DisplayData DISPLAY_MODE_PRESETS[] = {
     (DisplayData){
         .mode = DISPLAY_MODE_SOLID,
-        .color = color_from_rgb(0x00, 0x80, 0xff)
+        .color = color_from_rgb(0xff, 0x00, 0x00)
+    },
+    (DisplayData){
+        .mode = DISPLAY_MODE_SOLID,
+        .color = color_from_rgb(0x00, 0xff, 0x00)
+    },
+    (DisplayData){
+        .mode = DISPLAY_MODE_SOLID,
+        .color = color_from_rgb(0x00, 0x00, 0xff)
+    },
+    (DisplayData){
+        .mode = DISPLAY_MODE_GRADIENT
     },
     (DisplayData){
         .mode = DISPLAY_MODE_TRAIN_LINE_COLORS,
@@ -16,7 +27,7 @@ static DisplayData DISPLAY_MODE_PRESETS[] = {
         .wave = {
             .color1 = color_from_rgb(0xff, 0xff, 0xff),
             .color2 = color_from_rgb(0x00, 0x00, 0x00),
-            .dir_x = 0, .dir_y = -1, // south
+            .dir_x = -1, .dir_y = 0, // south
             .speed = .0018f,
             .elapsed_ms = 0.f
         }
@@ -43,6 +54,7 @@ static DisplayData DISPLAY_MODE_PRESETS[] = {
 static const DisplayModeIndex DISPLAY_MODE_PRESETS_CNT = sizeof(DISPLAY_MODE_PRESETS) / sizeof(DisplayData);
 
 static Color dsp_mode_solid(const PixelGroup* pxg, PixelIndex px, void* data_mode);
+static Color dsp_mode_gradient(const PixelGroup* pxg, PixelIndex px, void* data_mode);
 static Color dsp_mode_train_line_colors(const PixelGroup* pxg, PixelIndex px, void* data_mode);
 static void dsp_mode_train_line_colors_init(const Map* map, void* data_mode);
 static Color dsp_mode_wave(const PixelGroup* pxg, PixelIndex px, void* data_mode);
@@ -91,6 +103,10 @@ void dsp_update_map(const Map* map, const DisplayData* data, int64_t frame_time_
             pxg_apply(&map->pxg, dsp_mode_solid, (void*)data);
             break;
         }
+        case DISPLAY_MODE_GRADIENT: {
+            pxg_apply(&map->pxg, dsp_mode_gradient, (void*)data);
+            break;
+        }
         case DISPLAY_MODE_TRAIN_LINE_COLORS: {
             pxg_apply(&map->pxg, dsp_mode_train_line_colors, (void*)data);
             break;
@@ -122,6 +138,12 @@ static Color dsp_mode_solid(const PixelGroup* pxg, PixelIndex px, void* data_mod
     return data->color;
 }
 
+static Color dsp_mode_gradient(const PixelGroup* pxg, PixelIndex px, void* data_mode) {
+    float x, y;
+    px_get_position(pxg, px, &x, &y);
+    return color_from_rgb((x + 22.f) / 56.f * 255, (y + 8.f) / 13.f * 255, 0);
+}
+
 static Color dsp_mode_train_line_colors(const PixelGroup* pxg, PixelIndex px, void* data_mode) {
     DisplayData* data = (DisplayData*)data_mode;
     unsigned r = 0, g = 0, b = 0;
@@ -151,7 +173,6 @@ static void dsp_mode_train_line_colors_init(const Map* map, void* data_mode) {
 
     printf("map->tls = %p\n", &map->tls);
     printf("data->tls = %p\n", dsp_get_preset(1)->tl_colors.tls);
-
 }
 
 static Color dsp_mode_wave(const PixelGroup* pxg, PixelIndex px, void* data_mode) {
@@ -194,7 +215,11 @@ static Color dsp_mode_pulse(const PixelGroup* pxg, PixelIndex px, void* data_mod
     mix -= floorf(mix); // clamp [0, 1)
     if (mix >= 1.f) mix = 0.f;
 
-    return color_mix(data->pulse.color, (Color){ 0, 0, 0, 0 }, mix);
+    if (mix < .5f) mix = -mix + 1.f;
+    mix = (mix - .5f) * 2.f;
+    mix = mix * .8f + .2f;
+
+    return color_mix(data->pulse.color, color_from_rgb(0, 0, 0), mix);
 }
 
 static void dsp_mode_pulse_tick(void* data_mode, int64_t elapsed_us) {

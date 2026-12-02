@@ -4,9 +4,13 @@
 
 #include "config.h"
 
-// Color color_from(uint8_t r, uint8_t g, uint8_t b) {
-//     return (Color){0, g, r, b};
-// }
+static uint8_t gamma_lut[256];
+
+__attribute__((constructor))
+static void gamma_build(void) {
+    for (int i = 0; i < 256; i++)
+        gamma_lut[i] = (uint8_t)(255.f * powf(i / 255.f, 2.8f) + 0.5f);
+}
 
 Color color_mix(Color c1, Color c2, float mix) {
     // mix colors
@@ -51,10 +55,11 @@ void pxg_apply(const PixelGroup* pxg, PixelTransformFn fn, void* aux) {
 // ******************************************************************************
 
 void px_set_color(const PixelGroup* pxg, PixelIndex px, Color color) {
-    color.r *= pxg->max_brightness;
-    color.g *= pxg->max_brightness;
-    color.b *= pxg->max_brightness;
-    pxg->colors[px] = color;
+    Color out = color;
+    out.r = gamma_lut[(uint8_t)(color.r * pxg->max_brightness)];
+    out.g = gamma_lut[(uint8_t)(color.g * pxg->max_brightness)];
+    out.b = gamma_lut[(uint8_t)(color.b * pxg->max_brightness)];
+    pxg->colors[px] = out;
 }
 Color px_get_color(const PixelGroup* pxg, PixelIndex px) {
     return pxg->colors[px];

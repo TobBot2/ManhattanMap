@@ -348,7 +348,7 @@ const Config CONFIG = {
     .trainline_configs = TRAINLINE_CONFIGS,
     .trainlines_count = count_of(TRAINLINE_CONFIGS),
 
-    .max_brightness = .1f,
+    .max_brightness = .8f,
     .target_fps = 60.f
 };
 
